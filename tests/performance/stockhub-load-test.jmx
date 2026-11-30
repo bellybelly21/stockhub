@@ -214,7 +214,7 @@
             <stringProp name="scriptLanguage">groovy</stringProp>
             <stringProp name="script">
               def code = prev.getResponseCode()
-              if (code != "200" && code != "201") {
+              if (code != "200" &amp;&amp; code != "201") {
                 println("[ERROR 0.3] HTTP " + code)
                 println("[ERROR 0.3] REQUEST: " + prev.getSamplerData())
                 println("[ERROR 0.3] RESPONSE: " + prev.getResponseDataAsString())
@@ -294,7 +294,7 @@
           <stringProp name="HTTPSampler.domain">${HOST}</stringProp>
           <stringProp name="HTTPSampler.port">${PORT}</stringProp>
           <stringProp name="HTTPSampler.protocol">${PROTOCOL}</stringProp>
-          <stringProp name="HTTPSampler.path">/api/products?limit=20&warehouseId=${__P(SHARED_WAREHOUSE_ID,1)}</stringProp>
+          <stringProp name="HTTPSampler.path">/api/products?limit=20&amp;warehouseId=${__P(SHARED_WAREHOUSE_ID,1)}</stringProp>
           <stringProp name="HTTPSampler.method">GET</stringProp>
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
         </HTTPSamplerProxy>
@@ -555,7 +555,7 @@
           <stringProp name="HTTPSampler.domain">${HOST}</stringProp>
           <stringProp name="HTTPSampler.port">${PORT}</stringProp>
           <stringProp name="HTTPSampler.protocol">${PROTOCOL}</stringProp>
-          <stringProp name="HTTPSampler.path">/api/products?page=1&limit=50&warehouseId=${__P(SHARED_WAREHOUSE_ID,1)}</stringProp>
+          <stringProp name="HTTPSampler.path">/api/products?page=1&amp;limit=50&amp;warehouseId=${__P(SHARED_WAREHOUSE_ID,1)}</stringProp>
           <stringProp name="HTTPSampler.method">GET</stringProp>
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
         </HTTPSamplerProxy>
