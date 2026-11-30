@@ -95,11 +95,11 @@
             <stringProp name="JSONPostProcessor.defaultValues">NOT_FOUND</stringProp>
           </JSONPostProcessor>
           <hashTree/>
-          <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Extraer Warehouse ID" enabled="true">
+          <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Extraer Warehouse ID (Int)" enabled="true">
             <stringProp name="JSONPostProcessor.referenceNames">WAREHOUSE_ID</stringProp>
             <stringProp name="JSONPostProcessor.jsonPathExprs">$.user.assignedWarehouseId</stringProp>
             <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
-            <stringProp name="JSONPostProcessor.defaultValues">018f9b90-0000-7000-8000-000000000001</stringProp>
+            <stringProp name="JSONPostProcessor.defaultValues">1</stringProp>
           </JSONPostProcessor>
           <hashTree/>
           <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Validar HTTP 200 Login Admin" enabled="true">
@@ -131,27 +131,43 @@
             </collectionProp>
           </HeaderManager>
           <hashTree/>
-          <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Extraer Producto Activo ID" enabled="true">
+          <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Extraer Producto Activo ID (Int)" enabled="true">
             <stringProp name="JSONPostProcessor.referenceNames">PRODUCT_ID</stringProp>
             <stringProp name="JSONPostProcessor.jsonPathExprs">$.data[?(@.status=='ACTIVO')].id</stringProp>
             <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
-            <stringProp name="JSONPostProcessor.defaultValues">NOT_FOUND</stringProp>
+            <stringProp name="JSONPostProcessor.defaultValues">1</stringProp>
           </JSONPostProcessor>
           <hashTree/>
           <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Extraer Producto Activo Precio" enabled="true">
             <stringProp name="JSONPostProcessor.referenceNames">PRODUCT_PRICE</stringProp>
             <stringProp name="JSONPostProcessor.jsonPathExprs">$.data[?(@.status=='ACTIVO')].basePrice</stringProp>
             <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
-            <stringProp name="JSONPostProcessor.defaultValues">1500</stringProp>
+            <stringProp name="JSONPostProcessor.defaultValues">120000</stringProp>
           </JSONPostProcessor>
           <hashTree/>
-          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Publicar Variables Globales QA" enabled="true">
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Publicar Variables Globales QA (Enteros)" enabled="true">
             <stringProp name="scriptLanguage">groovy</stringProp>
             <stringProp name="script">
+              def wh = vars.get("WAREHOUSE_ID")
+              if (!wh || !(wh ==~ /^\d+$/)) {
+                wh = "1"
+                vars.put("WAREHOUSE_ID", wh)
+              }
+              def prod = vars.get("PRODUCT_ID")
+              if (!prod || !(prod ==~ /^\d+$/)) {
+                prod = "1"
+                vars.put("PRODUCT_ID", prod)
+              }
+              def price = vars.get("PRODUCT_PRICE")
+              if (!price || !(price ==~ /^\d+(\.\d+)?$/)) {
+                price = "120000"
+                vars.put("PRODUCT_PRICE", price)
+              }
+              println("[SETUP QA] PRODUCT_ID=" + prod + " | PRODUCT_PRICE=" + price + " | WAREHOUSE_ID=" + wh)
               props.put("SHARED_ADMIN_TOKEN", vars.get("ADMIN_TOKEN"))
-              props.put("SHARED_WAREHOUSE_ID", vars.get("WAREHOUSE_ID"))
-              props.put("SHARED_PRODUCT_ID", vars.get("PRODUCT_ID"))
-              props.put("SHARED_PRODUCT_PRICE", vars.get("PRODUCT_PRICE"))
+              props.put("SHARED_WAREHOUSE_ID", wh)
+              props.put("SHARED_PRODUCT_ID", prod)
+              props.put("SHARED_PRODUCT_PRICE", price)
             </stringProp>
           </JSR223PostProcessor>
           <hashTree/>
@@ -169,7 +185,7 @@
             <collectionProp name="Arguments.arguments">
               <elementProp name="" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                <stringProp name="Argument.value">{"type":"INGRESO","quantity":500,"productId":"${PRODUCT_ID}","toWarehouseId":"${WAREHOUSE_ID}","comment":"Reposicion automatica JMeter CI/CD RNF-03"}</stringProp>
+                <stringProp name="Argument.value">{"type":"INGRESO","quantity":500,"productId":${PRODUCT_ID},"toWarehouseId":${WAREHOUSE_ID},"comment":"Reposicion automatica JMeter CI/CD RNF-03"}</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
               </elementProp>
             </collectionProp>
@@ -193,6 +209,18 @@
             <boolProp name="Assertion.assume_success">false</boolProp>
             <intProp name="Assertion.test_type">1</intProp>
           </ResponseAssertion>
+          <hashTree/>
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Log Error Reposicion Setup" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="script">
+              def code = prev.getResponseCode()
+              if (code != "200" && code != "201") {
+                println("[ERROR 0.3] HTTP " + code)
+                println("[ERROR 0.3] REQUEST: " + prev.getSamplerData())
+                println("[ERROR 0.3] RESPONSE: " + prev.getResponseDataAsString())
+              }
+            </stringProp>
+          </JSR223PostProcessor>
           <hashTree/>
         </hashTree>
       </hashTree>
@@ -266,7 +294,7 @@
           <stringProp name="HTTPSampler.domain">${HOST}</stringProp>
           <stringProp name="HTTPSampler.port">${PORT}</stringProp>
           <stringProp name="HTTPSampler.protocol">${PROTOCOL}</stringProp>
-          <stringProp name="HTTPSampler.path">/api/products?limit=20&amp;warehouseId=${__P(SHARED_WAREHOUSE_ID)}</stringProp>
+          <stringProp name="HTTPSampler.path">/api/products?limit=20&warehouseId=${__P(SHARED_WAREHOUSE_ID,1)}</stringProp>
           <stringProp name="HTTPSampler.method">GET</stringProp>
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
         </HTTPSamplerProxy>
@@ -325,7 +353,7 @@
             <collectionProp name="Arguments.arguments">
               <elementProp name="" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                <stringProp name="Argument.value">{"items":[{"productId":"${__P(SHARED_PRODUCT_ID)}","quantity":1,"expectedPrice":${__P(SHARED_PRODUCT_PRICE)}}]}</stringProp>
+                <stringProp name="Argument.value">{"items":[{"productId":${__P(SHARED_PRODUCT_ID,1)},"quantity":1,"expectedPrice":${__P(SHARED_PRODUCT_PRICE,120000)}}]}</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
               </elementProp>
             </collectionProp>
@@ -377,7 +405,7 @@
             <collectionProp name="Arguments.arguments">
               <elementProp name="" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                <stringProp name="Argument.value">{"items":[{"productId":"${__P(SHARED_PRODUCT_ID)}","quantity":1,"expectedPrice":${__P(SHARED_PRODUCT_PRICE)}}]}</stringProp>
+                <stringProp name="Argument.value">{"items":[{"productId":${__P(SHARED_PRODUCT_ID,1)},"quantity":1,"expectedPrice":${__P(SHARED_PRODUCT_PRICE,120000)}}]}</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
               </elementProp>
             </collectionProp>
@@ -441,7 +469,7 @@
             <collectionProp name="Arguments.arguments">
               <elementProp name="" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                <stringProp name="Argument.value">{"items":[{"productId":"${__P(SHARED_PRODUCT_ID)}","quantity":1,"expectedPrice":${__P(SHARED_PRODUCT_PRICE)}}]}</stringProp>
+                <stringProp name="Argument.value">{"items":[{"productId":${__P(SHARED_PRODUCT_ID,1)},"quantity":1,"expectedPrice":${__P(SHARED_PRODUCT_PRICE,120000)}}]}</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
               </elementProp>
             </collectionProp>
@@ -481,7 +509,7 @@
             <collectionProp name="Arguments.arguments">
               <elementProp name="" elementType="HTTPArgument">
                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                <stringProp name="Argument.value">{"type":"INGRESO","quantity":2,"productId":"${__P(SHARED_PRODUCT_ID)}","toWarehouseId":"${__P(SHARED_WAREHOUSE_ID)}","comment":"Ingreso concurrente bodega RNF-03"}</stringProp>
+                <stringProp name="Argument.value">{"type":"INGRESO","quantity":2,"productId":${__P(SHARED_PRODUCT_ID,1)},"toWarehouseId":${__P(SHARED_WAREHOUSE_ID,1)},"comment":"Ingreso concurrente bodega RNF-03"}</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
               </elementProp>
             </collectionProp>
@@ -527,7 +555,7 @@
           <stringProp name="HTTPSampler.domain">${HOST}</stringProp>
           <stringProp name="HTTPSampler.port">${PORT}</stringProp>
           <stringProp name="HTTPSampler.protocol">${PROTOCOL}</stringProp>
-          <stringProp name="HTTPSampler.path">/api/products?page=1&amp;limit=50&amp;warehouseId=${__P(SHARED_WAREHOUSE_ID)}</stringProp>
+          <stringProp name="HTTPSampler.path">/api/products?page=1&limit=50&warehouseId=${__P(SHARED_WAREHOUSE_ID,1)}</stringProp>
           <stringProp name="HTTPSampler.method">GET</stringProp>
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
         </HTTPSamplerProxy>
