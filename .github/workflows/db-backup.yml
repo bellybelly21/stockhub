@@ -1,4 +1,3 @@
-#cronjob inactivo por ahora (cuando esté en producción se cambiará de carpeta)
 name: DB Backup Producción (Cronjob 8h)
 
 on:
