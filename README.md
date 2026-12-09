@@ -4,7 +4,7 @@
   <p><strong>Sistema de gestión de inventario multi-bodega y Punto de Venta (POS) de alta consistencia.</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/Versión-1.0.0--rc.1-1E293B?style=flat-square" alt="Versión" />
+    <img src="https://img.shields.io/badge/Versión-1.0.0-1E293B?style=flat-square" alt="Versión" />
     <img src="https://img.shields.io/badge/Estado-MVP%20Finalizado-059669?style=flat-square" alt="Estado" />
     <img src="https://img.shields.io/badge/Node.js-20%20LTS-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 20" />
     <img src="https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19" />
