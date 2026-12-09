@@ -62,6 +62,24 @@ Toda la documentación de instalación, arquitectura, endpoints y operación se 
 ---
 
 ## Entornos
+QA y Producción comparten una arquitectura idéntica en frontend y backend (`stockhub-frontend` y `stockhub`), pero operan con **bases de datos PostgreSQL y secretos completamente aislados**. Los push directos a `main` están bloqueados en el repositorio.
 
-* **QA / Staging:** [stockhub-frontend-qa.up.railway.app](https://stockhub-frontend-qa.up.railway.app)
-* **Producción:** [stockhub-erp.up.railway.app](https://stockhub-erp.up.railway.app) *(en etapa de Release Candidate — `v1.0.0-rc.1`)*
+| Entorno | Flujo Git / Disparador | Health Check | Propósito |
+| :--- | :--- | :--- | :--- |
+| **QA (Pruebas)** | `Push` a rama `qa` (automático tras `ci-checks`) | `GET /api/health` | Validación funcional, integración y pruebas automatizadas de Apache JMeter. |
+| **Producción** | PR `qa → main` aprobado + merge + aprobación manual (`environment: production`) | `GET /api/health` | Entorno estable para operación comercial con BD independiente. |
+
+## Flujo de Despliegue
+El proyecto cuenta con **3 workflows en `.github/workflows/`**:
+
+1. **Deploy App to Railway (`deploy.yml`):** Ejecuta validación de compilación (`ci-checks`) en PRs y pushes. Despliega automáticamente backend y luego frontend a **QA** tras cada `push` a `qa`. Al aprobar y fusionar un PR `qa → main`, pausa el pipeline exigiendo aprobación manual en `environment: production` antes de desplegar a **Producción**.
+2. **Load Testing (`load-testing.yml`):** Se dispara automáticamente tras un `Deploy App to Railway` exitoso en `qa` o `pull_request` (o manualmente vía `workflow_dispatch`). Ejecuta Apache JMeter 5.6.3 contra `QA_API_HOST` y guarda el reporte HTML por 14 días (nunca ataca Producción).
+3. **DB Backup Producción (`db-backup.yml`):** Workflow programado cada 8 horas UTC (RPO 8 h / RTO 4 h) con `pg_dump` sobre SSL, cifrado 7-Zip AES-256 (`-mhe=on`) y firma `sha256sum` (retención 7 días). 
+
+---
+
+## Autoras
+
+* <a href="https://github.com/bellybelly21"><strong>Sybella Sandoval</strong></a>
+* <a href="https://github.com/naayareett"><strong>Nayaret Espinoza</strong></a>
+* <a href="https://github.com/carolina123098"><strong>Carolina Acevedo</strong></a>
