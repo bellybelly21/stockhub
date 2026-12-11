@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  /* Neutros y Fondos */
+  --color-white: #ffffff;
+  --color-canvas: #f2f5fa;
+  --color-surface: #F1F5F9;
+  --color-dark: #1E293B;         /* Títulos / Texto principal */
+  --color-dark-different: #374151; /* Textos en inputs */
+  --color-slate-dark: #1f293b;   /* Sidebar / Encabezados */
+  --color-slate-mid: #63738c;    /* Texto secundario */
+  --color-slate-light: #94a3b8;  /* Bordes / Placeholders */
+  --color-dark-bright: #B3D2FE;  /* Texto en fondo oscuro */
+  --color-light-gray: #D1D5DB;   /* Bordes de inputs */
+
+  /* Marca / Acción Principal */
+  --color-primary: #2663eb;      /* Botones y acentos principales */
+  --color-primary-hover: #1447e6;/* Hover de botones */
+
+  /* Estados y Alertas */
+  --color-accent: #eb590d;       /* Destacados / Badges / Advertencia */
+  --color-danger: #db2626;       /* Errores / Mermas / Bajas */
+  --color-success-bg: #dbfce8;   /* Fondo verde claro para badges de stock OK */
+  --color-success: #16A34A; /* Color de texto verde de éxito*/
+}
+
+/* ---- Demo móvil: altura real del viewport (barras del navegador) y sin zoom/rebote ---- */
+@supports (height: 100dvh) {
+  .app-shell {
+    height: 100dvh;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  overscroll-behavior-y: none;
+}
+
+/* iOS Safari hace zoom al enfocar inputs con fuente < 16px: se evita solo en móvil */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
