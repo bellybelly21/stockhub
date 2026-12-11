@@ -4,6 +4,7 @@
   <p><strong>Sistema de gestión de inventario multi-bodega y Punto de Venta (POS) de alta consistencia.</strong></p>
 
   <p>
+    <a href="https://stockhub-preview.vercel.app/"><img src="https://img.shields.io/badge/Demo-En%20Vivo-000000?style=flat-square&logo=vercel&logoColor=white" alt="Demo en Vivo" /></a>
     <img src="https://img.shields.io/badge/Versión-1.0.0-1E293B?style=flat-square" alt="Versión" />
     <img src="https://img.shields.io/badge/Estado-MVP%20Finalizado-059669?style=flat-square" alt="Estado" />
     <img src="https://img.shields.io/badge/Node.js-20%20LTS-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 20" />
@@ -13,22 +14,35 @@
   </p>
 
   <p>
-    <a href="https://github.com/bellybelly21/stockhub/wiki"><strong>Explorar la Documentación (Wiki)</strong></a>
+    <a href="https://stockhub-preview.vercel.app/"><strong>¡Probar Demo!</strong></a>
+     · 
+    <a href="https://github.com/bellybelly21/stockhub/wiki">Documentación (Wiki)</a>
      · 
     <a href="https://github.com/bellybelly21/stockhub/releases">Releases</a>
      · 
-    <a href="https://github.com/users/bellybelly21/projects/2">Tablero del Proyecto</a>
+    <a href="https://github.com/users/bellybelly21/projects/2">Backlog del proyecto</a>
+     · 
+    <a href="https://github.com/users/bellybelly21/projects/3">Plan de mantención del proyecto</a>
   </p>
 </div>
 
 <br />
 
-<!-- Reemplaza esta URL con tu captura principal del Dashboard o POS -->
 <p align="center">
-  <img height="90%" src="https://github.com/user-attachments/assets/3b5e13d2-687d-49fb-9055-78b608304463" alt="Vista principal de StockHub ERP" />
-
+  <img height="90%" alt="Demo de stockhub" src="https://github.com/user-attachments/assets/3b48af78-a12c-4f35-bf39-3645d01e0485" />
 
 </p>
+
+---
+
+## Demo Interactiva
+
+Explora la interfaz y los flujos operativos directamente desde el navegador, sin necesidad de levantar servidores ni bases de datos:
+
+👉 **[Abrir StockHub Demo — stockhub-preview.vercel.app](https://stockhub-preview.vercel.app/)**
+
+- **Entorno autocontenido:** Desplegado en Vercel desde la rama aislada [`demo`](https://github.com/bellybelly21/stockhub/tree/demo) utilizando un almacén de datos en memoria que simula ventas en POS, movimientos de inventario, alertas de stock crítico y lectura de códigos de barras.
+- **Reinicio en un clic:** Incluye la opción **Reiniciar demo** en el menú lateral para restaurar el catálogo y el stock inicial en cualquier momento.
 
 ---
 
@@ -38,10 +52,10 @@
 
 ### Capacidades principales
 
-* **Punto de Venta (POS) y Concurrencia:** Flujo rápido en caja con control atómico de inventario y protección frente a condiciones de carrera (*race conditions*).
-* **Inventario Multi-bodega:** Consulta de existencias globales y por sucursal, traspasos atómicos entre bodegas, alertas de stock crítico y recepción continua con lector de código de barras.
-* **Seguridad y Auditoría:** Autenticación *stateless* (JWT + Refresh Tokens), control de acceso por roles (RBAC), revocación inmediata de sesiones y registros históricos protegidos a nivel de base de datos.
-* **Reportería y Operación:** Dashboard ejecutivo, exportación de reportes en Excel (`.xlsx`), pipelines CI/CD segregados (QA y Producción) y respaldo cifrado automatizado.
+- **Punto de Venta (POS) y Concurrencia:** Flujo rápido en caja con control atómico de inventario y protección frente a condiciones de carrera (*race conditions*).
+- **Inventario Multi-bodega:** Consulta de existencias globales y por sucursal, traspasos atómicos entre bodegas, alertas de stock crítico y recepción continua con lector de código de barras.
+- **Seguridad y Auditoría:** Autenticación *stateless* (JWT + Refresh Tokens), control de acceso por roles (RBAC), revocación inmediata de sesiones y registros históricos protegidos a nivel de base de datos.
+- **Reportería y Operación:** Dashboard ejecutivo, exportación de reportes en Excel (`.xlsx`), pipelines CI/CD segregados (QA y Producción) y respaldo cifrado automatizado.
 
 ---
 
@@ -62,14 +76,17 @@ Toda la documentación de instalación, arquitectura, endpoints y operación se 
 ---
 
 ## Entornos
-QA y Producción comparten una arquitectura idéntica en frontend y backend (`stockhub-frontend` y `stockhub`), pero operan con **bases de datos PostgreSQL y secretos completamente aislados**. Los push directos a `main` están bloqueados en el repositorio.
 
-| Entorno | Flujo Git / Disparador | Health Check | Propósito |
+QA y Producción comparten una arquitectura idéntica en frontend y backend (`stockhub-frontend` y `stockhub`), operando en Railway con **bases de datos PostgreSQL y secretos completamente aislados**. Adicionalmente, la rama `demo` mantiene una vista previa estática en Vercel. Los push directos a `main` están bloqueados en el repositorio.
+
+| Entorno | Flujo Git / Disparador | URL | Propósito |
 | :--- | :--- | :--- | :--- |
-| **QA (Pruebas)** | `Push` a rama `qa` (automático tras `ci-checks`) | `GET /api/health` | Validación funcional, integración y pruebas automatizadas de Apache JMeter. |
-| **Producción** | PR `qa → main` aprobado + merge + aprobación manual (`environment: production`) | `GET /api/health` | Entorno estable para operación comercial con BD independiente. |
+| **Demo (Preview)** | `Push` a rama `demo` (despliegue automático en Vercel) | [`stockhub demo`](https://stockhub-preview.vercel.app/) | Vista previa pública e interactiva con estado simulado en memoria, sin dependencias de servidor. |
+| **QA (Pruebas)** | `Push` a rama `qa` (automático tras `ci-checks`) |  [`stockhub QA`](https://stockhub-frontend-qa.up.railway.app) | Validación funcional, integración y pruebas automatizadas de Apache JMeter. |
+| **Producción** | PR `qa → main` aprobado + merge + aprobación manual (`environment: production`) |  [`stockhub ERP`](https://stockhub-erp.up.railway.app) | Entorno estable para operación comercial con BD independiente. |
 
 ## Flujo de Despliegue
+
 El proyecto cuenta con **3 workflows en `.github/workflows/`**:
 
 1. **Deploy App to Railway (`deploy.yml`):** Ejecuta validación de compilación (`ci-checks`) en PRs y pushes. Despliega automáticamente backend y luego frontend a **QA** tras cada `push` a `qa`. Al aprobar y fusionar un PR `qa → main`, pausa el pipeline exigiendo aprobación manual en `environment: production` antes de desplegar a **Producción**.
@@ -80,6 +97,6 @@ El proyecto cuenta con **3 workflows en `.github/workflows/`**:
 
 ## Autoras
 
-* <a href="https://github.com/bellybelly21"><strong>Sybella Sandoval</strong></a>
-* <a href="https://github.com/naayareett"><strong>Nayaret Espinoza</strong></a>
-* <a href="https://github.com/carolina123098"><strong>Carolina Acevedo</strong></a>
+- <a href="https://github.com/bellybelly21"><strong>Sybella Sandoval</strong></a>
+- <a href="https://github.com/naayareett"><strong>Nayaret Espinoza</strong></a>
+- <a href="https://github.com/carolina123098"><strong>Carolina Acevedo</strong></a>
